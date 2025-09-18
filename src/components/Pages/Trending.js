@@ -1,22 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../Axios/api';
+import { useSelector, useDispatch } from 'react-redux';
+import { fetchPopularMovies } from '../../features/bodyslice';
 
 export default function Trending() {
-  const [movies, setMovies] = useState([]);
 
+ const dispatch = useDispatch();
+
+const { movies, loading, error } = useSelector((state) => state.body || {});
+
+  // Fetch data on mount
   useEffect(() => {
-    api.get('/movie/popular')
-      .then(response => setMovies(response.data.results))
-      .catch(err => console.error(err));
-  }, []);
+    dispatch(fetchPopularMovies());
+  }, [dispatch]);
 
   return (
     <div className="min-h-screen w-full flex justify-center bg-gray-100 pt-20">
       <div className="w-[90%] bg-white shadow-lg p-6">
         <h1 className="text-2xl font-semibold mb-6">Trending</h1>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
-          {movies.map((movie) => (
+          {loading && <p>Loading...</p>}
+          {error && <p className='text-red-500'>Error: {error}</p>}
+         {Array.isArray(movies) && movies.map((movie) => (
             <Link to={`/movie/${movie.id}`} key={movie.id}>
               <div className="space-y-2 cursor-pointer">
                 <img

@@ -1,29 +1,28 @@
 import React from 'react'
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../Axios/api';
+import { fetchHollywood } from '../../features/hollywoodslice';
+import { useSelector , useDispatch } from 'react-redux';
 
 export default function Hollywood() {
-const [movies, setMovies] = useState([]);
+
+    const { items, loading, error } = useSelector((state) => state.hollywood);
+
+  const dispatch = useDispatch();
 
     useEffect(() => {
-  api.get('/discover/movie', {
-    params: {
-      sort_by: 'release_date.desc',
-      with_origin_country: 'US',
-      page: 1
-    }
-  })
-  .then(response => setMovies(response.data.results))
-  .catch(err => console.error(err));
-}, []);
+      dispatch(fetchHollywood());
+    }, [dispatch]);
+
+        if (loading) return <p>Loading movies...</p>;
+  if (error) return <p style={{color: "red"}}>Error: {error}</p>;
 
   return (
      <div className="min-h-screen w-full flex justify-center bg-gray-100 pt-20">
           <div className="w-[90%] bg-white shadow-lg p-6">
             <h1 className="text-2xl font-semibold mb-6">Hollywood</h1>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
-              {movies.map((movie) => (
+              {items.map((movie) => (
                 <Link to={`/movie/${movie.id}`} key={movie.id}>
                   <div className="space-y-2 cursor-pointer">
                     <img
